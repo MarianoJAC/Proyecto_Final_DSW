@@ -1,84 +1,146 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useAuth } from './useAuth'
 import { CartContext } from './cartContext'
+import { cargarCarrito, guardarCarrito } from '../services/cart'
+import { CLAVE_PRODUCTO_PENDIENTE } from './pendingCart'
 
-const CLAVE_CARRITO = 'carrito-tienda'
+function aplicarProductoPendiente(items) {
+  const pendiente = sessionStorage.getItem(CLAVE_PRODUCTO_PENDIENTE)
+  if (!pendiente) return items
 
-function leerCarrito() {
   try {
-    return JSON.parse(localStorage.getItem(CLAVE_CARRITO) || '[]')
+    const { producto, cantidad } = JSON.parse(pendiente)
+    if (!producto?.id || !Number.isInteger(cantidad) || cantidad < 1) {
+      sessionStorage.removeItem(CLAVE_PRODUCTO_PENDIENTE)
+      return items
+    }
+
+    const existente = items.find((item) => item.id === producto.id)
+    const actualizados = existente
+      ? items.map((item) => item.id === producto.id
+        ? { ...item, cantidad: item.cantidad + cantidad }
+        : item)
+      : [...items, {
+        id: producto.id,
+        nombre: producto.nombre,
+        precio: producto.precio,
+        icono: producto.icono,
+        cantidad,
+      }]
+    sessionStorage.removeItem(CLAVE_PRODUCTO_PENDIENTE)
+    return actualizados
   } catch {
-    return []
+    sessionStorage.removeItem(CLAVE_PRODUCTO_PENDIENTE)
+    return items
   }
 }
 
 export function CartProvider({ children }) {
-  const [items, setItems] = useState(leerCarrito)
+  const { usuario, cargandoSesion } = useAuth()
+  const [estado, setEstado] = useState({ uid: null, items: [], cargando: false, error: '' })
+  const uid = usuario?.uid ?? null
+  const datosListos = Boolean(uid && estado.uid === uid && !estado.cargando && !estado.error)
+  const items = useMemo(() => datosListos ? estado.items : [], [datosListos, estado.items])
+  const cargandoCarrito = Boolean(uid && (estado.uid !== uid || estado.cargando))
+  const errorCarrito = uid && estado.uid === uid ? estado.error : ''
 
   useEffect(() => {
-    localStorage.setItem(CLAVE_CARRITO, JSON.stringify(items))
-  }, [items])
+    if (!uid || cargandoSesion) return undefined
 
-  const agregarProducto = (producto, cantidad = 1) => {
-    setItems((actuales) => {
-      const existente = actuales.find((item) => item.id === producto.id)
-      if (existente) {
-        return actuales.map((item) =>
-          item.id === producto.id
-            ? { ...item, cantidad: item.cantidad + cantidad }
-            : item,
-        )
-      }
-      return [
-        ...actuales,
-        {
+    let activo = true
+    cargarCarrito(uid)
+      .then((carrito) => {
+        if (!activo) return
+        setEstado({
+          uid,
+          items: aplicarProductoPendiente(carrito),
+          cargando: false,
+          error: '',
+        })
+      })
+      .catch((error) => {
+        if (!activo) return
+        setEstado({
+          uid,
+          items: [],
+          cargando: false,
+          error: error.message || 'No se pudo cargar el carrito.',
+        })
+      })
+
+    return () => { activo = false }
+  }, [uid, cargandoSesion])
+
+  useEffect(() => {
+    if (!datosListos || !uid) return undefined
+
+    const temporizador = window.setTimeout(() => {
+      guardarCarrito(uid, items).catch((error) => {
+        setEstado((actual) => actual.uid === uid
+          ? { ...actual, error: error.message || 'No se pudo guardar el carrito.' }
+          : actual)
+      })
+    }, 250)
+
+    return () => window.clearTimeout(temporizador)
+  }, [items, uid, datosListos])
+
+  const agregarProducto = useCallback((producto, cantidad = 1) => {
+    if (!datosListos) return
+    setEstado((actual) => {
+      if (actual.uid !== uid) return actual
+      const existente = actual.items.find((item) => item.id === producto.id)
+      const nuevosItems = existente
+        ? actual.items.map((item) => item.id === producto.id
+          ? { ...item, cantidad: item.cantidad + cantidad }
+          : item)
+        : [...actual.items, {
           id: producto.id,
           nombre: producto.nombre,
           precio: producto.precio,
           icono: producto.icono,
           cantidad,
-        },
-      ]
+        }]
+      return { ...actual, items: nuevosItems }
     })
-  }
+  }, [datosListos, uid])
 
-  const quitarProducto = (id) => {
-    setItems((actuales) => actuales.filter((item) => item.id !== id))
-  }
+  const quitarProducto = useCallback((id) => {
+    setEstado((actual) => actual.uid === uid
+      ? { ...actual, items: actual.items.filter((item) => item.id !== id) }
+      : actual)
+  }, [uid])
 
-  const cambiarCantidad = (id, cantidad) => {
+  const cambiarCantidad = useCallback((id, cantidad) => {
     if (cantidad < 1) {
       quitarProducto(id)
       return
     }
-    setItems((actuales) =>
-      actuales.map((item) =>
-        item.id === id ? { ...item, cantidad } : item,
-      ),
-    )
-  }
+    setEstado((actual) => actual.uid === uid
+      ? {
+        ...actual,
+        items: actual.items.map((item) => item.id === id ? { ...item, cantidad } : item),
+      }
+      : actual)
+  }, [quitarProducto, uid])
 
-  const vaciarCarrito = () => setItems([])
+  const vaciarCarrito = useCallback(() => {
+    setEstado((actual) => actual.uid === uid ? { ...actual, items: [] } : actual)
+  }, [uid])
 
   const totalUnidades = items.reduce((total, item) => total + item.cantidad, 0)
-  const total = items.reduce(
-    (acumulado, item) => acumulado + item.precio * item.cantidad,
-    0,
-  )
+  const total = items.reduce((suma, item) => suma + item.precio * item.cantidad, 0)
+  const valor = useMemo(() => ({
+    items,
+    totalUnidades,
+    total,
+    cargandoCarrito,
+    errorCarrito,
+    agregarProducto,
+    quitarProducto,
+    cambiarCantidad,
+    vaciarCarrito,
+  }), [items, totalUnidades, total, cargandoCarrito, errorCarrito, agregarProducto, quitarProducto, cambiarCantidad, vaciarCarrito])
 
-  const valor = useMemo(
-    () => ({
-      items,
-      totalUnidades,
-      total,
-      agregarProducto,
-      quitarProducto,
-      cambiarCantidad,
-      vaciarCarrito,
-    }),
-    [items, totalUnidades, total],
-  )
-
-  return (
-    <CartContext.Provider value={valor}>{children}</CartContext.Provider>
-  )
+  return <CartContext.Provider value={valor}>{children}</CartContext.Provider>
 }

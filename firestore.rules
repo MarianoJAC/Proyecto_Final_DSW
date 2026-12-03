@@ -2,16 +2,48 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Catálogo: cualquiera puede leerlo, nadie lo modifica desde el front.
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Catálogo público de solo lectura.
     match /products/{productId} {
       allow read: if true;
       allow write: if false;
     }
 
-    // Pedidos: se pueden crear y leer para la demo.
-    // Para un proyecto real, proteger la lectura con autenticación.
+    // Perfil privado: el usuario solo accede a su propio documento.
+    match /users/{uid} {
+      allow read: if owns(uid);
+      allow create: if owns(uid)
+        && request.resource.data.keys().hasOnly(['nombre', 'apellido', 'email', 'creadoEn'])
+        && request.resource.data.nombre is string
+        && request.resource.data.apellido is string
+        && request.resource.data.email == request.auth.token.email;
+      allow update: if owns(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'apellido']);
+      allow delete: if false;
+    }
+
+    // Carrito privado guardado en un documento cuyo ID es el UID autenticado.
+    match /carts/{uid} {
+      allow read: if owns(uid);
+      allow create, update: if owns(uid)
+        && request.resource.data.keys().hasOnly(['items', 'actualizadoEn'])
+        && request.resource.data.items is list;
+      allow delete: if owns(uid);
+    }
+
+    // Pedidos: creación y lectura limitadas al usuario propietario.
     match /orders/{orderId} {
-      allow read, create: if true;
+      allow create: if signedIn()
+        && request.resource.data.propietarioUid == request.auth.uid;
+      allow read: if signedIn()
+        && resource.data.propietarioUid == request.auth.uid;
       allow update, delete: if false;
     }
   }

@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase/app'
+import { getAuth } from 'firebase/auth'
 import { getFirestore } from 'firebase/firestore'
 
 const firebaseConfig = {
@@ -10,12 +11,11 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 }
 
-// Si no hay variables de entorno, la app funciona en "modo demostración"
-// con los productos locales y los pedidos guardados en localStorage.
 export const isFirebaseConfigured = Boolean(
   firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId,
 )
 
 const app = isFirebaseConfigured ? initializeApp(firebaseConfig) : null
 
+export const auth = app ? getAuth(app) : null
 export const db = app ? getFirestore(app) : null

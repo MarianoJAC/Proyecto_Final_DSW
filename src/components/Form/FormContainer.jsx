@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { useCart } from '../../context/useCart'
+import { useAuth } from '../../context/useAuth'
 import { crearPedido } from '../../services/orders'
 import FormUI from './FormUI'
 import { validateForm } from './validateForm'
 
 function FormContainer() {
   const { items, total, vaciarCarrito } = useCart()
-  const [formData, setFormData] = useState({ nombre: '', email: '', mensaje: '' })
+  const { usuario } = useAuth()
+  const [formData, setFormData] = useState({ nombre: usuario?.displayName || '', email: usuario?.email || '', mensaje: '' })
   const [errors, setErrors] = useState({})
   const [enviando, setEnviando] = useState(false)
   const [errorEnvio, setErrorEnvio] = useState(null)
@@ -28,6 +30,7 @@ function FormContainer() {
       setEnviando(true)
       setErrorEnvio(null)
       const pedido = await crearPedido({
+        uid: usuario.uid,
         cliente: {
           nombre: formData.nombre.trim(),
           email: formData.email.trim(),

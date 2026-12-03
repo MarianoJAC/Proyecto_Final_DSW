@@ -17,6 +17,7 @@ export async function crearPedido(pedido) {
   }
 
   const referencia = await addDoc(collection(db, 'orders'), {
+    propietarioUid: pedido.uid,
     cliente: pedido.cliente,
     items: pedido.items,
     total: pedido.total,

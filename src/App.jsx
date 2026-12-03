@@ -1,25 +1,31 @@
-import { Link, Route, Routes } from 'react-router-dom'
+import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { useAuth } from './context/useAuth'
 import Header from './components/Header/Header'
 import Footer from './components/Footer/Footer'
 import ItemListContainer from './components/ItemListContainer/ItemListContainer'
 import ItemDetailContainer from './components/ItemDetailContainer/ItemDetailContainer'
 import CartView from './components/Cart/CartView'
 import FormContainer from './components/Form/FormContainer'
+import AuthPage from './components/Auth/AuthPage'
+import ProtectedRoute from './components/Auth/ProtectedRoute'
 import './App.css'
 
 function PaginaNoEncontrada() {
   return (
     <div className="estado">
-      <span className="estado-icono" aria-hidden="true">
-        🔎
-      </span>
+      <span className="estado-icono" aria-hidden="true">🔎</span>
       <h2>Página no encontrada</h2>
       <p>La página que buscás no existe.</p>
-      <Link className="boton boton-primario" to="/">
-        Volver al inicio
-      </Link>
+      <Link className="boton boton-primario" to="/">Volver al inicio</Link>
     </div>
   )
+}
+
+function RutaPedido() {
+  const { usuario, cargandoSesion } = useAuth()
+  if (cargandoSesion) return <p className="estado" role="status">Comprobando sesión…</p>
+  if (!usuario) return <Navigate to="/login" replace state={{ from: { pathname: '/pedido' } }} />
+  return <FormContainer />
 }
 
 function App() {
@@ -31,8 +37,9 @@ function App() {
           <Route path="/" element={<ItemListContainer />} />
           <Route path="/productos" element={<ItemListContainer />} />
           <Route path="/productos/:id" element={<ItemDetailContainer />} />
-          <Route path="/carrito" element={<CartView />} />
-          <Route path="/pedido" element={<FormContainer />} />
+          <Route path="/login" element={<AuthPage />} />
+          <Route path="/carrito" element={<ProtectedRoute><CartView /></ProtectedRoute>} />
+          <Route path="/pedido" element={<RutaPedido />} />
           <Route path="*" element={<PaginaNoEncontrada />} />
         </Routes>
       </main>
