@@ -47,6 +47,10 @@
   margin: 0;
 }
 
+.carrito .cantidad-compacta span {
+  color: var(--ink);
+}
+
 .carrito-subtotal {
   min-width: 100px;
   margin: 0;
