@@ -364,6 +364,22 @@ textarea:focus-visible {
   flex: 1;
 }
 
+.producto-acciones .cantidad-producto {
+  flex-shrink: 0;
+  gap: 4px;
+  margin: 0;
+  padding: 3px;
+}
+
+.producto-acciones .cantidad-producto button {
+  width: 30px;
+  height: 30px;
+}
+
+.producto-acciones .cantidad-producto span {
+  color: var(--ink);
+}
+
 .boton-estrella {
   width: 44px;
   min-width: 44px;
