@@ -40,13 +40,6 @@ function Item({ producto }) {
           </div>
           <button
             type="button"
-            className="boton boton-primario"
-            onClick={() => agregarProducto(producto, cantidad)}
-          >
-            Agregar al carrito
-          </button>
-          <button
-            type="button"
             className={`boton-estrella ${esFavorito ? 'activa' : ''}`}
             onClick={() => setEsFavorito((valor) => !valor)}
             aria-pressed={esFavorito}
@@ -56,6 +49,13 @@ function Item({ producto }) {
             title={esFavorito ? 'Quitar de favoritos' : 'Marcar como favorito'}
           >
             {esFavorito ? '★' : '☆'}
+          </button>
+          <button
+            type="button"
+            className="boton boton-primario"
+            onClick={() => agregarProducto(producto, cantidad)}
+          >
+            Agregar al carrito
           </button>
         </div>
       </div>
