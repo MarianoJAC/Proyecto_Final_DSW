@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { useCart } from '../../context/useCart'
 import { useAuth } from '../../context/useAuth'
@@ -7,6 +8,7 @@ import { guardarCarrito } from '../../services/cart'
 function Nav() {
   const { items, totalUnidades } = useCart()
   const { usuario } = useAuth()
+  const [menuUsuarioAbierto, setMenuUsuarioAbierto] = useState(false)
 
   const manejarCierreSesion = async () => {
     if (!usuario) return
@@ -34,8 +36,24 @@ function Nav() {
       </NavLink>
       {usuario ? (
         <>
-          <span className="navegacion-usuario">{usuario.displayName || usuario.email}</span>
-          <button className="navegacion-boton" type="button" onClick={manejarCierreSesion}>Cerrar sesión</button>
+          <div className="menu-usuario">
+            <button
+              className="navegacion-usuario"
+              type="button"
+              aria-expanded={menuUsuarioAbierto}
+              aria-haspopup="true"
+              onClick={() => setMenuUsuarioAbierto((abierto) => !abierto)}
+            >
+              {usuario.displayName || usuario.email} <span aria-hidden="true">▾</span>
+            </button>
+            {menuUsuarioAbierto && (
+              <div className="menu-usuario-opciones">
+                <Link to="/cuenta" onClick={() => setMenuUsuarioAbierto(false)}>Detalles de la cuenta</Link>
+                <Link to="/pedidos" onClick={() => setMenuUsuarioAbierto(false)}>Historial de pedidos</Link>
+                <button className="navegacion-boton" type="button" onClick={manejarCierreSesion}>Cerrar sesión</button>
+              </div>
+            )}
+          </div>
         </>
       ) : (
         <Link className="navegacion-login" to="/login">Login / Registro</Link>

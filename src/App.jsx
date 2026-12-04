@@ -9,6 +9,8 @@ import CartView from './components/Cart/CartView'
 import FormContainer from './components/Form/FormContainer'
 import AuthPage from './components/Auth/AuthPage'
 import ProtectedRoute from './components/Auth/ProtectedRoute'
+import AccountPage from './components/Account/AccountPage'
+import OrderHistoryPage from './components/Orders/OrderHistoryPage'
 import './App.css'
 
 function ScrollToTop() {
@@ -51,6 +53,8 @@ function App() {
           <Route path="/productos/:id" element={<ItemDetailContainer />} />
           <Route path="/login" element={<AuthPage />} />
           <Route path="/carrito" element={<ProtectedRoute><CartView /></ProtectedRoute>} />
+          <Route path="/cuenta" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
+          <Route path="/pedidos" element={<ProtectedRoute><OrderHistoryPage /></ProtectedRoute>} />
           <Route path="/pedido" element={<RutaPedido />} />
           <Route path="*" element={<PaginaNoEncontrada />} />
         </Routes>

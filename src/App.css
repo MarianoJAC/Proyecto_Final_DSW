@@ -142,13 +142,59 @@ body {
   color: #fff;
 }
 
+.menu-usuario {
+  position: relative;
+}
+
 .navegacion-usuario {
   max-width: 180px;
   overflow: hidden;
+  border: 0;
+  background: transparent;
   color: #fff;
+  cursor: pointer;
+  font: inherit;
   font-size: 0.86rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.menu-usuario-opciones {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  min-width: 210px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.menu-usuario-opciones a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.menu-usuario-opciones a:hover {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.menu-usuario-opciones .navegacion-boton {
+  border-radius: 8px;
+  color: var(--danger);
+  text-align: left;
+}
+
+.menu-usuario-opciones .navegacion-boton:hover {
+  background: #fdeaed;
+  color: var(--danger);
 }
 
 .hero {
@@ -639,6 +685,104 @@ textarea:focus-visible {
 .campo-error {
   color: var(--danger);
   font-size: 0.8rem;
+}
+
+.cuenta-panel,
+.historial-panel {
+  width: min(100%, 820px);
+  margin: 0 auto;
+  padding: 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fff;
+  box-shadow: var(--shadow);
+}
+
+.cuenta-panel h2,
+.historial-panel h2 {
+  margin-top: 0;
+  color: var(--ink);
+}
+
+.cuenta-datos {
+  display: grid;
+  gap: 12px;
+  margin: 24px 0 0;
+}
+
+.cuenta-datos div {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fcfbfe;
+}
+
+.cuenta-datos dt {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.cuenta-datos dd {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+
+.pedido-historico {
+  margin-top: 18px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.pedido-historico-encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pedido-historico-encabezado h3,
+.pedido-historico-encabezado p {
+  margin: 0 0 5px;
+}
+
+.pedido-historico-encabezado p {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.pedido-estado {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.pedido-historico-items {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pedido-historico-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  color: var(--muted);
+}
+
+.pedido-historico-total {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  text-align: right;
 }
 
 .auth-seccion {
