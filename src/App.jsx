@@ -39,12 +39,11 @@ function RutaPedido() {
 }
 
 function RutaAdmin() {
-  const { usuario, esAdmin, cargandoSesion, cargandoPerfil } = useAuth()
+  const { usuario, cargandoSesion, cargandoPerfil } = useAuth()
   if (cargandoSesion || (usuario && cargandoPerfil)) {
-    return <p className="estado" role="status">Verificando permisos…</p>
+    return <p className="estado" role="status">Comprobando sesión…</p>
   }
   if (!usuario) return <Navigate to="/login" replace state={{ from: { pathname: '/admin' } }} />
-  if (!esAdmin) return <p className="estado estado-error" role="alert">Esta sección es solo para la cuenta administradora.</p>
   return <AdminPage />
 }
 

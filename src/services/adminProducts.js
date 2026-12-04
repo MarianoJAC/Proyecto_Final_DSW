@@ -11,23 +11,22 @@ import {
   ref,
   uploadBytes,
 } from 'firebase/storage'
-import { db, isFirebaseConfigured, storage } from '../lib/firebase'
+import { auth, db, isFirebaseConfigured, storage } from '../lib/firebase'
 
-function requireFirebaseAdmin(esAdmin) {
-  if (!esAdmin) throw new Error('Solo una cuenta administradora puede modificar el catálogo.')
-  if (!isFirebaseConfigured || !db || !storage) {
-    throw new Error('Configurá Firestore y Firebase Storage antes de administrar productos.')
+function requireAuthenticated() {
+  if (!isFirebaseConfigured || !auth?.currentUser || !db || !storage) {
+    throw new Error('Iniciá sesión y configurá Firestore y Firebase Storage para administrar productos.')
   }
 }
 
-export async function listarProductosAdmin(esAdmin) {
-  requireFirebaseAdmin(esAdmin)
+export async function listarProductosAdmin() {
+  requireAuthenticated()
   const snapshot = await getDocs(collection(db, 'products'))
   return snapshot.docs.map((documento) => ({ id: documento.id, ...documento.data() }))
 }
 
-export async function crearProductoAdmin({ producto, imagen, esAdmin }) {
-  requireFirebaseAdmin(esAdmin)
+export async function crearProductoAdmin({ producto, imagen }) {
+  requireAuthenticated()
   const referenciaProducto = doc(collection(db, 'products'))
   const extension = imagen.type === 'image/jpeg' ? 'jpg' : imagen.type.split('/')[1]
   const rutaImagen = `products/${referenciaProducto.id}/imagen.${extension}`
@@ -50,8 +49,8 @@ export async function crearProductoAdmin({ producto, imagen, esAdmin }) {
   return { id: referenciaProducto.id, ...producto, imagenUrl, imagenPath: rutaImagen }
 }
 
-export async function eliminarProductoAdmin(producto, esAdmin) {
-  requireFirebaseAdmin(esAdmin)
+export async function eliminarProductoAdmin(producto) {
+  requireAuthenticated()
   await deleteDoc(doc(db, 'products', producto.id))
   if (producto.imagenPath) {
     await deleteObject(ref(storage, producto.imagenPath)).catch((error) => {

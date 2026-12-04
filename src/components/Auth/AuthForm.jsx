@@ -16,7 +16,7 @@ function mensajeError(error) {
   const mensajes = {
     'auth/email-already-in-use': 'Ese correo ya tiene una cuenta.',
     'auth/invalid-credential': 'El correo o la contraseña no son correctos.',
-    'auth/invalid-email': 'El formato del correo no es válido.',
+    'auth/invalid-email': 'El correo usado para iniciar sesión no tiene un formato válido.',
     'auth/weak-password': 'La contraseña no cumple los requisitos de Firebase.',
   }
   return mensajes[error.code] || error.message || 'No se pudo completar la operación.'

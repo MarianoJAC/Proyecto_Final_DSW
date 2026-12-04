@@ -36,7 +36,7 @@ function AdminPage() {
   const recargarProductos = async () => {
     setEstado((actual) => ({ ...actual, cargando: true, error: '' }))
     try {
-      const productos = await listarProductosAdmin(esAdmin)
+      const productos = await listarProductosAdmin()
       setEstado({ productos, cargando: false, error: '' })
     } catch (errorCarga) {
       setEstado((actual) => ({
@@ -54,7 +54,7 @@ function AdminPage() {
     setGuardando(true)
     setAviso('')
     try {
-      await crearProductoAdmin({ producto, imagen, esAdmin })
+      await crearProductoAdmin({ producto, imagen })
       setAviso('Producto agregado al catálogo.')
       setRecarga((actual) => actual + 1)
     } finally {
@@ -68,7 +68,7 @@ function AdminPage() {
     setEstado((actual) => ({ ...actual, error: '' }))
     setAviso('')
     try {
-      await eliminarProductoAdmin(producto, esAdmin)
+      await eliminarProductoAdmin(producto)
       setEstado((actual) => ({
         ...actual,
         productos: actual.productos.filter((item) => item.id !== producto.id),

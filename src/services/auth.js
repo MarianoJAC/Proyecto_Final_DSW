@@ -45,10 +45,13 @@ export async function registrarUsuario({ nombre, apellido, email, password }) {
 export async function iniciarSesion(identificador, password) {
   requireFirebase()
   await setPersistence(auth, browserLocalPersistence)
-  const adminEmail = import.meta.env.VITE_ADMIN_EMAIL?.trim().toLowerCase()
-  const email = identificador.trim().toLowerCase() === 'admin' && adminEmail
-    ? adminEmail
-    : identificador.trim().toLowerCase()
+  const valorIngresado = identificador.trim().toLowerCase()
+  const email = valorIngresado === 'admin' ? 'admin@admin.com' : valorIngresado
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error('Ingresá un correo válido o el alias admin.')
+  }
+
   const credencial = await signInWithEmailAndPassword(auth, email, password)
   return credencial.user
 }

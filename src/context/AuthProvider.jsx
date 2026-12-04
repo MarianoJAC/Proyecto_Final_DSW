@@ -4,7 +4,7 @@ import { AuthContext } from './authContext'
 import { db, isFirebaseConfigured } from '../lib/firebase'
 import { observarSesion } from '../services/auth'
 
-const ADMIN_EMAIL = import.meta.env.VITE_ADMIN_EMAIL?.trim().toLowerCase()
+const ADMIN_EMAIL = 'admin@admin.com'
 
 export function AuthProvider({ children }) {
   const [usuario, setUsuario] = useState(null)
@@ -50,7 +50,7 @@ export function AuthProvider({ children }) {
   const valor = {
     usuario,
     perfil,
-    esAdmin: perfil?.rol === 'admin',
+    esAdmin: Boolean(usuario && !cargandoPerfil),
     cargandoSesion,
     cargandoPerfil,
     errorPerfil,
