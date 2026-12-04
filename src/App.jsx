@@ -1,4 +1,5 @@
-import { Link, Navigate, Route, Routes } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { useAuth } from './context/useAuth'
 import Header from './components/Header/Header'
 import Footer from './components/Footer/Footer'
@@ -9,6 +10,16 @@ import FormContainer from './components/Form/FormContainer'
 import AuthPage from './components/Auth/AuthPage'
 import ProtectedRoute from './components/Auth/ProtectedRoute'
 import './App.css'
+
+function ScrollToTop() {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  return null
+}
 
 function PaginaNoEncontrada() {
   return (
@@ -32,6 +43,7 @@ function App() {
   return (
     <div className="app">
       <Header />
+      <ScrollToTop />
       <main className="contenido">
         <Routes>
           <Route path="/" element={<ItemListContainer />} />
