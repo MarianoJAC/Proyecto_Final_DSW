@@ -10,26 +10,45 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // Catálogo público de solo lectura.
+    function isAdmin() {
+      return signedIn()
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.email == request.auth.token.email;
+    }
+
     match /products/{productId} {
       allow read: if true;
+      allow create: if isAdmin()
+        && request.resource.data.keys().hasOnly([
+          'nombre', 'descripcion', 'precio', 'categoria', 'icono', 'stock', 'imagenUrl', 'imagenPath'
+        ])
+        && request.resource.data.nombre is string
+        && request.resource.data.descripcion is string
+        && request.resource.data.precio is number
+        && request.resource.data.categoria is string
+        && request.resource.data.stock is int;
+      allow delete: if isAdmin();
+      allow update: if false;
+    }
+
+    match /admins/{uid} {
+      allow read: if owns(uid);
       allow write: if false;
     }
 
-    // Perfil privado: el usuario solo accede a su propio documento.
     match /users/{uid} {
-      allow read: if owns(uid);
+      allow read: if owns(uid) || isAdmin();
       allow create: if owns(uid)
-        && request.resource.data.keys().hasOnly(['nombre', 'apellido', 'email', 'creadoEn'])
+        && request.resource.data.keys().hasOnly(['nombre', 'apellido', 'email', 'rol', 'creadoEn'])
         && request.resource.data.nombre is string
         && request.resource.data.apellido is string
-        && request.resource.data.email == request.auth.token.email;
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.rol == 'usuario';
       allow update: if owns(uid)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nombre', 'apellido']);
       allow delete: if false;
     }
 
-    // Carrito privado guardado en un documento cuyo ID es el UID autenticado.
     match /carts/{uid} {
       allow read: if owns(uid);
       allow create, update: if owns(uid)
@@ -38,7 +57,6 @@ service cloud.firestore {
       allow delete: if owns(uid);
     }
 
-    // Pedidos: creación y lectura limitadas al usuario propietario.
     match /orders/{orderId} {
       allow create: if signedIn()
         && request.resource.data.propietarioUid == request.auth.uid;

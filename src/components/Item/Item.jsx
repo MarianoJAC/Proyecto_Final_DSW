@@ -11,7 +11,9 @@ function Item({ producto }) {
   return (
     <article className="producto">
       <div className="producto-imagen" aria-hidden="true">
-        {producto.icono}
+        {producto.imagenUrl
+          ? <img className="producto-imagen-foto" src={producto.imagenUrl} alt="" />
+          : producto.icono}
       </div>
       <div className="producto-cuerpo">
         <p className="producto-categoria">{producto.categoria}</p>

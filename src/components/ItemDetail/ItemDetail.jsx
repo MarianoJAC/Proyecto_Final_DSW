@@ -16,7 +16,9 @@ function ItemDetail({ producto }) {
   return (
     <article className="detalle">
       <div className="detalle-imagen" aria-hidden="true">
-        {producto.icono}
+        {producto.imagenUrl
+          ? <img className="detalle-imagen-foto" src={producto.imagenUrl} alt="" />
+          : producto.icono}
       </div>
       <div className="detalle-info">
         <Link className="volver" to="/productos">

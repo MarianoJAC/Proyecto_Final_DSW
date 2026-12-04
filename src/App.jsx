@@ -11,15 +11,12 @@ import AuthPage from './components/Auth/AuthPage'
 import ProtectedRoute from './components/Auth/ProtectedRoute'
 import AccountPage from './components/Account/AccountPage'
 import OrderHistoryPage from './components/Orders/OrderHistoryPage'
+import AdminPage from './components/Admin/AdminPage'
 import './App.css'
 
 function ScrollToTop() {
   const { pathname } = useLocation()
-
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
-
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return null
 }
 
@@ -41,6 +38,16 @@ function RutaPedido() {
   return <FormContainer />
 }
 
+function RutaAdmin() {
+  const { usuario, esAdmin, cargandoSesion, cargandoPerfil } = useAuth()
+  if (cargandoSesion || (usuario && cargandoPerfil)) {
+    return <p className="estado" role="status">Verificando permisos…</p>
+  }
+  if (!usuario) return <Navigate to="/login" replace state={{ from: { pathname: '/admin' } }} />
+  if (!esAdmin) return <p className="estado estado-error" role="alert">Esta sección es solo para la cuenta administradora.</p>
+  return <AdminPage />
+}
+
 function App() {
   return (
     <div className="app">
@@ -55,6 +62,7 @@ function App() {
           <Route path="/carrito" element={<ProtectedRoute><CartView /></ProtectedRoute>} />
           <Route path="/cuenta" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
           <Route path="/pedidos" element={<ProtectedRoute><OrderHistoryPage /></ProtectedRoute>} />
+          <Route path="/admin" element={<RutaAdmin />} />
           <Route path="/pedido" element={<RutaPedido />} />
           <Route path="*" element={<PaginaNoEncontrada />} />
         </Routes>

@@ -31,6 +31,7 @@ export async function registrarUsuario({ nombre, apellido, email, password }) {
     await updateProfile(credencial.user, { displayName: `${nombre} ${apellido}` })
     await setDoc(doc(db, 'users', credencial.user.uid), {
       ...perfil,
+      rol: 'usuario',
       creadoEn: new Date().toISOString(),
     })
   } catch (error) {
@@ -41,9 +42,13 @@ export async function registrarUsuario({ nombre, apellido, email, password }) {
   return credencial.user
 }
 
-export async function iniciarSesion(email, password) {
+export async function iniciarSesion(identificador, password) {
   requireFirebase()
   await setPersistence(auth, browserLocalPersistence)
+  const adminEmail = import.meta.env.VITE_ADMIN_EMAIL?.trim().toLowerCase()
+  const email = identificador.trim().toLowerCase() === 'admin' && adminEmail
+    ? adminEmail
+    : identificador.trim().toLowerCase()
   const credencial = await signInWithEmailAndPassword(auth, email, password)
   return credencial.user
 }

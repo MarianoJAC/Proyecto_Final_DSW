@@ -91,7 +91,7 @@ function AuthForm() {
       <p className="auth-intro">
         {modo === 'registro'
           ? 'Registrate para guardar tu carrito y retomarlo cuando vuelvas.'
-          : 'Ingresá con tu correo y contraseña para recuperar tu carrito.'}
+          : 'Ingresá con tu correo y contraseña para recuperar tu carrito. La cuenta administrativa también puede usar su identificador configurado.'}
       </p>
 
       {errorOperacion && <p className="estado estado-error" role="alert">{errorOperacion}</p>}
@@ -112,8 +112,8 @@ function AuthForm() {
           </>
         )}
         <div className="campo">
-          <label htmlFor="auth-email">Correo electrónico</label>
-          <input id="auth-email" name="email" type="email" autoComplete="email" value={datos.email} onChange={manejarCambio} aria-invalid={Boolean(errores.email)} />
+          <label htmlFor="auth-email">{modo === 'registro' ? 'Correo electrónico' : 'Correo o usuario admin'}</label>
+          <input id="auth-email" name="email" type={modo === 'registro' ? 'email' : 'text'} autoComplete="username" placeholder={modo === 'registro' ? undefined : 'Correo o admin'} value={datos.email} onChange={manejarCambio} aria-invalid={Boolean(errores.email)} />
           {errores.email && <span className="campo-error">{errores.email}</span>}
         </div>
         <div className="campo">
