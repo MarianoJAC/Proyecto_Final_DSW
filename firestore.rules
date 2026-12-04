@@ -10,10 +10,16 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email == 'admin@admin.com'
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.enabled == true
+        && get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.email == request.auth.token.email;
+    }
+
     match /products/{productId} {
       allow read: if true;
-      // SOLO PARA PRUEBAS: cualquier cuenta autenticada puede cambiar el catálogo.
-      allow create: if signedIn()
+      allow create: if isAdmin()
         && request.resource.data.keys().hasOnly([
           'nombre', 'descripcion', 'precio', 'categoria', 'icono', 'stock', 'imagenUrl', 'imagenPath'
         ])
@@ -22,7 +28,7 @@ service cloud.firestore {
         && request.resource.data.precio is number
         && request.resource.data.categoria is string
         && request.resource.data.stock is int;
-      allow delete: if signedIn();
+      allow delete: if isAdmin();
       allow update: if false;
     }
 
@@ -32,7 +38,7 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      allow read: if owns(uid);
+      allow read: if owns(uid) || isAdmin();
       allow create: if owns(uid)
         && request.resource.data.keys().hasOnly(['nombre', 'apellido', 'email', 'rol', 'creadoEn'])
         && request.resource.data.nombre is string

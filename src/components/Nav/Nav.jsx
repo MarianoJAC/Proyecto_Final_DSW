@@ -7,7 +7,7 @@ import { guardarCarrito } from '../../services/cart'
 
 function Nav() {
   const { items, totalUnidades } = useCart()
-  const { usuario } = useAuth()
+  const { usuario, esAdmin } = useAuth()
   const [menuUsuarioAbierto, setMenuUsuarioAbierto] = useState(false)
 
   const manejarCierreSesion = async () => {
@@ -48,7 +48,7 @@ function Nav() {
             </button>
             {menuUsuarioAbierto && (
               <div className="menu-usuario-opciones">
-                <Link to="/admin" onClick={() => setMenuUsuarioAbierto(false)}>Administrar productos</Link>
+                {esAdmin && <Link to="/admin" onClick={() => setMenuUsuarioAbierto(false)}>Administrar productos</Link>}
                 <Link to="/cuenta" onClick={() => setMenuUsuarioAbierto(false)}>Detalles de la cuenta</Link>
                 <Link to="/pedidos" onClick={() => setMenuUsuarioAbierto(false)}>Historial de pedidos</Link>
                 <button className="navegacion-boton" type="button" onClick={manejarCierreSesion}>Cerrar sesión</button>

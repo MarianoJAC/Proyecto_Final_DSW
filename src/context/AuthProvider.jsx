@@ -50,7 +50,7 @@ export function AuthProvider({ children }) {
   const valor = {
     usuario,
     perfil,
-    esAdmin: Boolean(usuario && !cargandoPerfil),
+    esAdmin: perfil?.rol === 'admin',
     cargandoSesion,
     cargandoPerfil,
     errorPerfil,
