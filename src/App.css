@@ -13,6 +13,11 @@
   --shadow: 0 12px 32px rgb(43 31 75 / 8%);
 }
 
+body {
+  background: var(--background);
+  color: var(--ink);
+}
+
 .app {
   display: flex;
   min-height: 100vh;
