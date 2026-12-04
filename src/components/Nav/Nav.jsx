@@ -9,8 +9,15 @@ function Nav() {
   const { usuario } = useAuth()
 
   const manejarCierreSesion = async () => {
+    if (!usuario) return
+
     try {
       await guardarCarrito(usuario.uid, items)
+    } catch (error) {
+      console.error('No se pudo guardar el carrito antes de cerrar sesión:', error)
+    }
+
+    try {
       await cerrarSesion()
     } catch (error) {
       console.error('No se pudo cerrar la sesión:', error)
