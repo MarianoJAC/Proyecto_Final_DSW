@@ -4,9 +4,15 @@ import { crearProductoAdmin, eliminarProductoAdmin, listarProductosAdmin } from 
 import ProductForm from './ProductForm'
 import ProductList from './ProductList'
 
+function extraerCategorias(productos) {
+  return [...new Set(productos.map((producto) => producto.categoria?.trim()).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'es'))
+}
+
 function AdminPage() {
   const { esAdmin, cargandoPerfil, usuario } = useAuth()
   const [estado, setEstado] = useState({ productos: [], cargando: true, error: '' })
+  const [categorias, setCategorias] = useState([])
   const [guardando, setGuardando] = useState(false)
   const [eliminandoId, setEliminandoId] = useState(null)
   const [aviso, setAviso] = useState('')
@@ -16,18 +22,19 @@ function AdminPage() {
     if (cargandoPerfil || !esAdmin) return undefined
 
     let activo = true
-    listarProductosAdmin(esAdmin)
+    listarProductosAdmin()
       .then((productos) => {
-        if (activo) setEstado({ productos, cargando: false, error: '' })
+        if (!activo) return
+        setEstado({ productos, cargando: false, error: '' })
+        setCategorias(extraerCategorias(productos))
       })
       .catch((errorCarga) => {
-        if (activo) {
-          setEstado((actual) => ({
-            ...actual,
-            cargando: false,
-            error: errorCarga.message || 'No se pudieron cargar los productos.',
-          }))
-        }
+        if (!activo) return
+        setEstado((actual) => ({
+          ...actual,
+          cargando: false,
+          error: errorCarga.message || 'No se pudieron cargar los productos.',
+        }))
       })
 
     return () => { activo = false }
@@ -38,6 +45,7 @@ function AdminPage() {
     try {
       const productos = await listarProductosAdmin()
       setEstado({ productos, cargando: false, error: '' })
+      setCategorias(extraerCategorias(productos))
     } catch (errorCarga) {
       setEstado((actual) => ({
         ...actual,
@@ -48,15 +56,19 @@ function AdminPage() {
   }
 
   const crear = async ({ producto, imagen }) => {
-    if (!['image/jpeg', 'image/png', 'image/webp'].includes(imagen.type) || imagen.size > 5 * 1024 * 1024) {
-      throw new Error('Usá una imagen JPG, PNG o WebP de hasta 5 MB.')
-    }
     setGuardando(true)
+    setEstado((actual) => ({ ...actual, error: '' }))
     setAviso('')
     try {
       await crearProductoAdmin({ producto, imagen })
       setAviso('Producto agregado al catálogo.')
       setRecarga((actual) => actual + 1)
+    } catch (errorCreacion) {
+      setEstado((actual) => ({
+        ...actual,
+        error: errorCreacion.message || 'No se pudo crear el producto.',
+      }))
+      throw errorCreacion
     } finally {
       setGuardando(false)
     }
@@ -69,10 +81,9 @@ function AdminPage() {
     setAviso('')
     try {
       await eliminarProductoAdmin(producto)
-      setEstado((actual) => ({
-        ...actual,
-        productos: actual.productos.filter((item) => item.id !== producto.id),
-      }))
+      const productos = estado.productos.filter((item) => item.id !== producto.id)
+      setEstado((actual) => ({ ...actual, productos }))
+      setCategorias(extraerCategorias(productos))
       setAviso('Producto quitado del catálogo.')
     } catch (errorEliminacion) {
       setEstado((actual) => ({
@@ -85,16 +96,16 @@ function AdminPage() {
   }
 
   if (cargandoPerfil) return <p className="estado" role="status">Verificando permisos…</p>
-  if (!esAdmin) return <p className="estado estado-error" role="alert">Esta sección es solo para la cuenta administradora.</p>
+  if (!esAdmin) return <p className="estado estado-error" role="alert">Esta sección es solo para usuarios autenticados.</p>
 
   return (
     <section className="admin-panel">
       <p className="etiqueta">Administración</p>
       <h2>Administrar productos</h2>
-      <p className="auth-intro">Sesión de administrador: {usuario.email}</p>
+      <p className="auth-intro">Sesión: {usuario.email}</p>
       {estado.error && <p className="estado estado-error" role="alert">{estado.error}</p>}
       {aviso && <p className="admin-aviso" role="status">{aviso}</p>}
-      <ProductForm alCrear={crear} guardando={guardando} />
+      <ProductForm alCrear={crear} guardando={guardando} categorias={categorias} />
       {estado.cargando
         ? <p role="status">Cargando productos…</p>
         : <ProductList productos={estado.productos} alEliminar={eliminar} eliminandoId={eliminandoId} />}
