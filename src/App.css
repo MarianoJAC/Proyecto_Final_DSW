@@ -1072,3 +1072,27 @@ textarea:focus-visible {
   .admin-panel { padding: 20px; }
   .admin-producto { flex-wrap: wrap; }
 }
+
+.cart-toast {
+  position: fixed;
+  z-index: 20;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 13px 24px;
+  border: 1px solid #c5e7d4;
+  border-radius: 999px;
+  background: #f2fbf6;
+  box-shadow: var(--shadow);
+  color: var(--success);
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-align: center;
+  pointer-events: none;
+  animation: cart-toast-in 150ms ease-out;
+}
+
+@keyframes cart-toast-in {
+  from { opacity: 0; transform: translate(-50%, -8px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}

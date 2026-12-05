@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from './useAuth'
 import { CartContext } from './cartContext'
 import { cargarCarrito, guardarCarrito } from '../services/cart'
@@ -38,6 +38,10 @@ function aplicarProductoPendiente(items) {
 export function CartProvider({ children }) {
   const { usuario, cargandoSesion } = useAuth()
   const [estado, setEstado] = useState({ uid: null, items: [], cargando: false, error: '' })
+  const [mostrarAvisoAgregado, setMostrarAvisoAgregado] = useState(false)
+  const temporizadorAviso = useRef(null)
+
+  useEffect(() => () => window.clearTimeout(temporizadorAviso.current), [])
   const uid = usuario?.uid ?? null
   const datosListos = Boolean(uid && estado.uid === uid && !estado.cargando && !estado.error)
   const items = useMemo(() => datosListos ? estado.items : [], [datosListos, estado.items])
@@ -103,6 +107,11 @@ export function CartProvider({ children }) {
         }]
       return { ...actual, items: nuevosItems }
     })
+    setMostrarAvisoAgregado(true)
+    window.clearTimeout(temporizadorAviso.current)
+    temporizadorAviso.current = window.setTimeout(() => {
+      setMostrarAvisoAgregado(false)
+    }, 1000)
   }, [datosListos, uid])
 
   const quitarProducto = useCallback((id) => {
@@ -140,7 +149,8 @@ export function CartProvider({ children }) {
     quitarProducto,
     cambiarCantidad,
     vaciarCarrito,
-  }), [items, totalUnidades, total, cargandoCarrito, errorCarrito, agregarProducto, quitarProducto, cambiarCantidad, vaciarCarrito])
+    mostrarAvisoAgregado,
+  }), [items, totalUnidades, total, cargandoCarrito, errorCarrito, agregarProducto, quitarProducto, cambiarCantidad, vaciarCarrito, mostrarAvisoAgregado])
 
   return <CartContext.Provider value={valor}>{children}</CartContext.Provider>
 }

@@ -12,6 +12,8 @@ import ProtectedRoute from './components/Auth/ProtectedRoute'
 import AccountPage from './components/Account/AccountPage'
 import OrderHistoryPage from './components/Orders/OrderHistoryPage'
 import AdminPage from './components/Admin/AdminPage'
+import { useCart } from './context/useCart'
+import CartToast from './components/Cart/CartToast'
 import './App.css'
 
 function ScrollToTop() {
@@ -49,9 +51,12 @@ function RutaAdmin() {
 }
 
 function App() {
+  const { mostrarAvisoAgregado } = useCart()
+
   return (
     <div className="app">
       <Header />
+      <CartToast visible={mostrarAvisoAgregado} />
       <ScrollToTop />
       <main className="contenido">
         <Routes>
