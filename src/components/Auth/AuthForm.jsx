@@ -87,12 +87,24 @@ function AuthForm() {
   return (
     <section className="auth-seccion">
       <p className="etiqueta">Cuenta de usuario</p>
-      <h2>{modo === 'registro' ? 'Crear cuenta' : 'Iniciar sesión'}</h2>
-      <p className="auth-intro">
-        {modo === 'registro'
-          ? 'Registrate para guardar tu carrito y retomarlo cuando vuelvas.'
-          : 'Ingresá con tu correo y contraseña para recuperar tu carrito. La cuenta administrativa también puede usar su identificador configurado.'}
-      </p>
+      {modo === 'registro' ? (
+        <>
+          <button
+            className="boton boton-secundario boton-ancho auth-cambiar-modo"
+            type="button"
+            onClick={() => cambiarModo('login')}
+          >
+            INICIAR SESIÓN
+          </button>
+          <p className="auth-intro">Si no estás registrado, creá una cuenta.</p>
+          <h2>Crear cuenta</h2>
+        </>
+      ) : (
+        <>
+          <h2>Iniciar sesión</h2>
+          <p className="auth-intro">Ingresá con tu correo y contraseña para recuperar tu carrito.</p>
+        </>
+      )}
 
       {errorOperacion && <p className="estado estado-error" role="alert">{errorOperacion}</p>}
 
@@ -134,12 +146,14 @@ function AuthForm() {
         </button>
       </form>
 
-      <p className="auth-cambio">
-        {modo === 'registro' ? '¿Ya tenés cuenta?' : '¿Todavía no tenés cuenta?'}{' '}
-        <button className="auth-enlace" type="button" onClick={() => cambiarModo(modo === 'registro' ? 'login' : 'registro')}>
-          {modo === 'registro' ? 'Iniciá sesión' : 'Registrate'}
-        </button>
-      </p>
+      {modo === 'login' && (
+        <p className="auth-cambio">
+          ¿No estás registrado?{' '}
+          <button className="auth-enlace" type="button" onClick={() => cambiarModo('registro')}>
+            Crear una cuenta
+          </button>
+        </p>
+      )}
     </section>
   )
 }
